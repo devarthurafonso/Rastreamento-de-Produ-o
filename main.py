@@ -4,18 +4,15 @@ import sqlite3
 import os
 from datetime import datetime, timedelta
 
-# ===============================
-# CONFIGURAÇÃO
-# ===============================
+#CONFIGURAÇÃO
 CAMINHO_ATUAL = os.path.dirname(os.path.abspath(__file__))
 CAMINHO_BANCO = os.path.join(CAMINHO_ATUAL, "producao.db")
 
 st.set_page_config(page_title="ERP Produção", layout="wide")
 st.title("⚙️ Sistema de Controle de Produção (PCP)")
 
-# ===============================
-# BANCO DE DADOS
-# ===============================
+#BANCO DE DADOS
+
 def get_connection():
     return sqlite3.connect(CAMINHO_BANCO)
 
@@ -23,7 +20,7 @@ def configurar_banco():
     conn = get_connection()
     cursor = conn.cursor()
 
-    # Tabela produtos
+    #Tabela produtos
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS produtos (
         id INTEGER PRIMARY KEY,
@@ -32,7 +29,7 @@ def configurar_banco():
     )
     """)
 
-    # Tabela subprodutos
+    #Tabela subprodutos
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS subprodutos (
         id INTEGER PRIMARY KEY,
@@ -46,7 +43,7 @@ def configurar_banco():
     except sqlite3.OperationalError:
         pass
 
-    # Tabela operacoes
+    #Tabela operacoes
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS operacoes (
         id INTEGER PRIMARY KEY,
@@ -62,7 +59,7 @@ def configurar_banco():
     except sqlite3.OperationalError:
         pass
 
-    # Tabela ordens de produção
+    #Tabela ordens de produção
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS ordens_producao (
         id INTEGER PRIMARY KEY,
@@ -74,7 +71,7 @@ def configurar_banco():
     )
     """)
 
-    # Tabela os_operacoes
+    #Tabela os_operacoes
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS os_operacoes (
         id INTEGER PRIMARY KEY,
@@ -92,16 +89,14 @@ def configurar_banco():
 
 configurar_banco()
 
-# ===============================
-# ABAS
-# ===============================
+#ABAS
+
 aba_consulta, aba_importar, aba_os = st.tabs(
     ["🔍 Consultar Produto/Subproduto", "📥 Importar Excel", "📝 Ordem de Produção"]
 )
 
-# ===============================
-# CONSULTA
-# ===============================
+#CONSULTA
+
 with aba_consulta:
     tipo_pesquisa = st.radio("Pesquisar por:", ["Produto", "Subproduto"])
     codigo = st.text_input("Código:")
@@ -141,9 +136,8 @@ with aba_consulta:
         else:
             st.warning("Nenhum registro encontrado.")
 
-# ===============================
-# IMPORTAÇÃO
-# ===============================
+#IMPORTAÇÃO
+
 with aba_importar:
     st.info("""
 Colunas obrigatórias do Excel:
@@ -201,10 +195,9 @@ operacao | maquina | operadores | tempo_segundos
             conn.commit()
             conn.close()
             st.success("Importação concluída!")
+            
+#ORDEM DE PRODUÇÃO (SUBPRODUTOS)
 
-# ===============================
-# ORDEM DE PRODUÇÃO (SUBPRODUTOS)
-# ===============================
 with aba_os:
     st.header("📝 Criar Ordem de Produção / Subprodutos")
     configurar_banco()
